@@ -1,0 +1,21 @@
+services:
+  db:
+    image: postgis/postgis:16-3.4
+    environment:
+      POSTGRES_DB: shivamogga_auto
+      POSTGRES_USER: saa
+      POSTGRES_PASSWORD: local-dev-only
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./database/migrations/001_initial.sql:/docker-entrypoint-initdb.d/001_initial.sql:ro
+      - ./database/seeds/900_dev.sql:/docker-entrypoint-initdb.d/900_dev.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U saa -d shivamogga_auto"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  postgres_data:
